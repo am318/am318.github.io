@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A. W. Muriithi</title>
+<meta name="description" content="Research on symmetry in trained neural networks and on stochastic optimisation for ptychographic imaging, with interactive demos and code.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A. W. Muriithi">
+<meta property="og:description" content="Research on symmetry in trained neural networks and on stochastic optimisation for ptychographic imaging.">
+<meta property="og:url" content="https://am318.github.io/">
+<meta property="og:image" content="https://am318.github.io/symmetry-lifting-lab/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%230072b2' stroke-width='3'/%3E%3Ccircle cx='16' cy='5' r='3.4' fill='%23e69f00'/%3E%3Ccircle cx='25.53' cy='21.5' r='3.4' fill='%23e69f00'/%3E%3Ccircle cx='6.47' cy='21.5' r='3.4' fill='%23e69f00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Same palette and type as the symmetry-lifting-lab page, so the site reads as one. */
+:root {
+  --bg: #f6f6f4; --panel: #ffffff; --ink: #1b1d22; --muted: #646a73; --line: #e3e3df; --soft: #f1f1ee;
+  --c: #0072b2; --b: #009e73; --hl: #e69f00;
+  --f-serif: "Source Serif 4", Georgia, serif;
+  --f-body: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "Source Code Pro", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111316; --panel: #181b1f; --ink: #e8eaed; --muted: #9aa1aa; --line: #2b2f35; --soft: #20242a;
+  --c: #56b4e9; --b: #3cc79f; --hl: #f0b429; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111316; --panel: #181b1f; --ink: #e8eaed; --muted: #9aa1aa; --line: #2b2f35; --soft: #20242a;
+  --c: #56b4e9; --b: #3cc79f; --hl: #f0b429; color-scheme: dark }
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; margin: 0;
+  padding: 48px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)) }
+.wrap { max-width: 760px; margin: 0 auto }
+a { color: var(--c); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 2px }
+a:hover { text-decoration-color: currentColor }
+a:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; border-radius: 3px }
+
+header { display: flex; gap: 20px; align-items: center; margin-bottom: 36px }
+.mark { flex: none; width: 64px; height: 64px }
+h1 { font-family: var(--f-serif); font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0; letter-spacing: -0.01em }
+.role { color: var(--muted); margin: 4px 0 0 }
+.links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 15px }
+
+section { margin-top: 40px }
+h2 { font-family: var(--f-body); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line) }
+p { margin: 0 0 12px }
+
+.demo { display: grid; grid-template-columns: 220px 1fr; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  overflow: hidden; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s }
+.demo:hover { border-color: var(--c); box-shadow: 0 2px 10px rgba(0,0,0,0.06) }
+.demo img { width: 100%; height: 100%; object-fit: cover; object-position: 88% center; display: block; background: var(--soft); min-height: 150px }
+.demo .body { padding: 16px 18px }
+.demo h3 { font-family: var(--f-serif); font-weight: 600; font-size: 1.15rem; margin: 0 0 6px; color: var(--ink) }
+.demo p { color: var(--muted); font-size: 15px; margin: 0 0 10px }
+.go { font-size: 14px; font-weight: 500; color: var(--c) }
+@media (max-width: 600px) { .demo { grid-template-columns: 1fr } .demo img { aspect-ratio: 1200 / 630; min-height: 0; object-position: center } }
+
+.pubs, .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px }
+.pubs .t { font-weight: 600 }
+.pubs .a, .pubs .v { color: var(--muted); font-size: 15px }
+.pubs .v em { font-style: normal; color: var(--ink) }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.tag { font-family: var(--f-mono); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); background: var(--panel) }
+a.tag:hover { border-color: var(--c); color: var(--c) }
+.projects .t { font-weight: 600 }
+.projects p { color: var(--muted); font-size: 15px; margin: 2px 0 0 }
+
+footer { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px }
+.todo { background: color-mix(in srgb, var(--hl) 18%, transparent); border-radius: 3px; padding: 0 3px }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="16" cy="16" r="11" fill="none" stroke="var(--c)" stroke-width="2.4"/>
+    <circle cx="16" cy="5" r="3.2" fill="var(--hl)"/><circle cx="25.53" cy="21.5" r="3.2" fill="var(--hl)"/><circle cx="6.47" cy="21.5" r="3.2" fill="var(--hl)"/>
+  </svg>
+  <div>
+    <h1>A. W. Muriithi</h1>
+    <p class="role"><span class="todo">Your role and institution</span></p>
+    <ul class="links">
+      <li><a href="https://github.com/am318">GitHub</a></li>
+      <li><a href="https://arxiv.org/abs/2608.24700">arXiv</a></li>
+      <li><a href="#" class="todo">Email</a></li>
+      <li><a href="#" class="todo">Google Scholar</a></li>
+    </ul>
+  </div>
+</header>
+
+<section id="about">
+  <h2>About</h2>
+  <p>I work on symmetry in trained neural networks: where in a network's parameters a symmetry lives, how far a trained model is from computing an equivariant function, and which weights to move to fix that. I also work on stochastic optimisation for ptychographic image reconstruction.</p>
+  <p class="todo">Add a sentence or two about your background and current position.</p>
+</section>
+
+<section id="demos">
+  <h2>Interactive demos</h2>
+  <a class="demo" href="symmetry-lifting-lab/">
+    <img src="symmetry-lifting-lab/preview.png" alt="The symmetry attribution demo: a trained network's output field with its symmetry orbit" loading="lazy" width="1200" height="630">
+    <div class="body">
+      <h3>Parameter-Level Symmetry Attribution</h3>
+      <p>Pick a trained network and move its weights along the symmetry orbit or towards the symmetric function, ranking parameters by sensitivity. Runs live in your browser.</p>
+      <span class="go">Open the demo →</span>
+    </div>
+  </a>
+</section>
+
+<section id="publications">
+  <h2>Publications</h2>
+  <ul class="pubs">
+    <li>
+      <div class="t">Parameter-Level Attribution of Symmetry in Trained Networks</div>
+      <div class="v"><em>NeurReps 2026</em></div>
+      <div class="tags">
+        <a class="tag" href="https://arxiv.org/abs/2608.24700">arXiv</a>
+        <a class="tag" href="symmetry-lifting-lab/">demo</a>
+        <a class="tag" href="https://github.com/am318/symmetry-lifting-lab">code</a>
+      </div>
+    </li>
+    <li>
+      <div class="t">Robustness of Stochastic Optimisation for Ptychographic Image Reconstruction</div>
+      <div class="a">A. W. Muriithi, J. Tanner, J. Fowkes, B. Daurer</div>
+      <div class="tags">
+        <a class="tag" href="https://github.com/am318/variance-reduction-ptychography">code</a>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<section id="projects">
+  <h2>Other projects</h2>
+  <ul class="projects">
+    <li>
+      <a class="t" href="https://github.com/am318/Chess_Coach">Chess Coach</a>
+      <p>A chess engine written from scratch in pure Python for the AI Chessathon, and a coach that builds a weakness profile from your own online games and plans a daily training hour around it.</p>
+    </li>
+    <li>
+      <a class="t" href="https://github.com/am318/Time-Money">Time / Money</a>
+      <p>An iPhone app for everyday decisions where money and time pull against each other. It works out what an hour of your life is worth and prices both options with it.</p>
+    </li>
+  </ul>
+</section>
+
+<footer>© 2026 A. W. Muriithi</footer>
+
+</div>
+</body>
+</html>
